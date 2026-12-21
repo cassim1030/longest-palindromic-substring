@@ -14,16 +14,24 @@ const buf = readFileSync(join(inDir, name));
 // but empty lines inside the file are lines (answer 0).
 const lines: Array<[number, number]> = [];
 let start = 0;
+let maxLen = 0;
 for (let i = 0; i < buf.length; i++) {
   if (buf[i] === 10) {
     lines.push([start, i]);
+    if (i - start > maxLen) maxLen = i - start;
     start = i + 1;
   }
 }
-if (start < buf.length) lines.push([start, buf.length]);
+if (start < buf.length) {
+  lines.push([start, buf.length]);
+  if (buf.length - start > maxLen) maxLen = buf.length - start;
+}
 
-const d1 = new Int32Array(5000);
-const d2 = new Int32Array(5000);
+// Radii arrays sized to the longest line actually present, never a
+// fixed cap: however long a line is, every position gets a radius
+// slot, and short-line inputs do not over-allocate.
+const d1 = new Int32Array(maxLen);
+const d2 = new Int32Array(maxLen);
 
 function longest(s: number, e: number): number {
   const n = e - s;
